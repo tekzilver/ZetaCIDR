@@ -374,9 +374,33 @@ export async function exportZetaReport(
           ? [2, 132, 199]
           : [71, 85, 105];
 
-  const plainLines = doc.splitTextToSize(ctx.summary.plainEnglish, contentW - 10);
-  const techLines = doc.splitTextToSize(ctx.summary.verdictDetail, contentW - 10);
-  const verdictBoxH = 19 + techLines.length * 4 + plainLines.length * 4.1;
+  // Set exact fonts & sizes BEFORE measuring wrapped lines so jsPDF wraps accurately
+  const boxTextW = contentW - 10;
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(13.5);
+  const titleLines = doc.splitTextToSize(ctx.summary.verdictTitle, boxTextW);
+
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(8.8);
+  const techLines = doc.splitTextToSize(ctx.summary.verdictDetail, boxTextW);
+
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(8.6);
+  const plainLines = doc.splitTextToSize(ctx.summary.plainEnglish, boxTextW);
+
+  const lineHTitle = 5.4;
+  const lineHTech = 4.1;
+  const lineHPlain = 4.1;
+  const verdictBoxH =
+    11 +
+    titleLines.length * lineHTitle +
+    1.5 +
+    techLines.length * lineHTech +
+    4.5 +
+    3.8 +
+    plainLines.length * lineHPlain +
+    3.5;
 
   doc.setFillColor(248, 251, 251);
   doc.setDrawColor(verdictAccent[0], verdictAccent[1], verdictAccent[2]);
@@ -384,76 +408,101 @@ export async function exportZetaReport(
   doc.roundedRect(margin, y, contentW, verdictBoxH, 2, 2, 'FD');
 
   doc.setFont('helvetica', 'bold');
-  doc.setFontSize(8);
+  doc.setFontSize(7.8);
   doc.setTextColor(verdictAccent[0], verdictAccent[1], verdictAccent[2]);
-  doc.text('COMPARISON VERDICT', margin + 5, y + 6.5);
+  doc.text('COMPARISON VERDICT', margin + 5, y + 6.2);
 
+  let innerY = y + 12.2;
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(13.5);
   doc.setTextColor(12, 24, 30);
-  doc.text(ctx.summary.verdictTitle, margin + 5, y + 12.5);
+  doc.text(titleLines, margin + 5, innerY);
+  innerY += titleLines.length * lineHTitle + 1.2;
 
-  let innerY = y + 17.5;
   doc.setFont('helvetica', 'normal');
-  doc.setFontSize(9);
+  doc.setFontSize(8.8);
   doc.setTextColor(55, 72, 74);
   doc.text(techLines, margin + 5, innerY);
-  innerY += techLines.length * 4 + 2.5;
+  innerY += techLines.length * lineHTech + 3.2;
 
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(8);
   doc.setTextColor(13, 118, 109);
-  doc.text('Plain-English Meaning:', margin + 5, innerY);
-  innerY += 4;
+  doc.text('What this means:', margin + 5, innerY);
+  innerY += 4.2;
+
   doc.setFont('helvetica', 'normal');
-  doc.setFontSize(8.8);
+  doc.setFontSize(8.6);
   doc.setTextColor(25, 42, 46);
   doc.text(plainLines, margin + 5, innerY);
 
   y += verdictBoxH + 6;
 
   // 4-Column Summary Metrics Row
-  const metrics = [
-    ['Enclosing Supernet', ctx.summary.enclosingCidr ?? 'Cross-family'],
-    [
-      'Shared Prefix',
-      ctx.summary.commonPrefix !== null
-        ? `${ctx.summary.commonPrefix} / ${ctx.summary.maxBits} bits`
-        : '—',
-    ],
-    ['Address Span', ctx.summary.totalAddressesFormatted],
-    [
-      'Shared Registry / ASN',
-      ctx.summary.allSameAsn && ctx.summary.sharedAsn
-        ? `${ctx.summary.sharedAsn}${ctx.summary.sharedOrg ? ` (${ctx.summary.sharedOrg.slice(0, 18)})` : ''}`
-        : ctx.summary.allPrivate
-          ? 'RFC Private'
-          : ctx.summary.distinctAsnCount > 1
-            ? `${ctx.summary.distinctAsnCount} Distinct ASNs`
-            : 'See Table',
-    ],
+  const metrics: Array<{ label: string; value: string; sub?: string }> = [
+    {
+      label: 'Enclosing Supernet',
+      value: ctx.summary.enclosingCidr ?? 'Cross-family',
+    },
+    {
+      label: 'Shared Prefix',
+      value:
+        ctx.summary.commonPrefix !== null
+          ? `${ctx.summary.commonPrefix} / ${ctx.summary.maxBits} bits`
+          : '—',
+    },
+    {
+      label: 'Address Span',
+      value: ctx.summary.totalAddressesFormatted,
+    },
+    {
+      label: 'Shared Registry / ASN',
+      value:
+        ctx.summary.allSameAsn && ctx.summary.sharedAsn
+          ? ctx.summary.sharedAsn
+          : ctx.summary.allPrivate
+            ? 'RFC Private'
+            : ctx.summary.distinctAsnCount > 1
+              ? `${ctx.summary.distinctAsnCount} Distinct ASNs`
+              : 'See Table',
+      sub:
+        ctx.summary.allSameAsn && ctx.summary.sharedOrg
+          ? ctx.summary.sharedOrg
+          : undefined,
+    },
   ];
 
   const colW = (contentW - 6) / 4;
-  metrics.forEach(([label, val], idx) => {
+  metrics.forEach((metric, idx) => {
     const mx = margin + idx * (colW + 2);
+    const cardH = 17;
     doc.setFillColor(244, 248, 248);
     doc.setDrawColor(214, 227, 226);
     doc.setLineWidth(0.25);
-    doc.roundedRect(mx, y, colW, 15, 1.5, 1.5, 'FD');
+    doc.roundedRect(mx, y, colW, cardH, 1.5, 1.5, 'FD');
 
     doc.setFont('helvetica', 'normal');
-    doc.setFontSize(7.2);
+    doc.setFontSize(7.1);
     doc.setTextColor(88, 108, 108);
-    doc.text(label, mx + 3, y + 5.2);
+    doc.text(metric.label, mx + 3, y + 5.1);
 
     doc.setFont('courier', 'bold');
-    doc.setFontSize(8.6);
+    doc.setFontSize(8.4);
     doc.setTextColor(12, 24, 30);
-    doc.text(doc.splitTextToSize(val, colW - 6)[0] ?? val, mx + 3, y + 11.2);
+    const valLine = doc.splitTextToSize(metric.value, colW - 6)[0] ?? metric.value;
+    doc.text(valLine, mx + 3, y + 10.6);
+
+    if (metric.sub) {
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(6.6);
+      doc.setTextColor(92, 112, 112);
+      const subLines = doc.splitTextToSize(metric.sub, colW - 6);
+      const subText = subLines.length > 1 ? `${subLines[0].slice(0, -3)}...` : subLines[0];
+      doc.text(subText, mx + 3, y + 14.4);
+    }
   });
 
-  y += 21;
+  y += 23;
 
   // Endpoint & Registry Ledger Table
   doc.setFont('helvetica', 'bold');
@@ -553,12 +602,14 @@ export async function exportZetaReport(
   const afterPairsY = (doc as jsPDF & { lastAutoTable?: { finalY: number } }).lastAutoTable?.finalY ?? y + 30;
   y = afterPairsY + 8;
 
-  // Attribution & Evidentiary Notice box (with automatic page break if needed)
+  // Attribution & Evidentiary Notice box (set font & size BEFORE measuring wrapped lines)
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(7.9);
   const noticeLines = doc.splitTextToSize(
     `${ctx.summary.attributionCaveat} This report reflects client-side mathematical CIDR evaluation and publicly available registry records (RIPEstat, RDAP, ipwho.is) at the UTC timestamp above. Because public registries and BGP routing tables change over time, preserve this PDF alongside the SHA-256 digest and corroborate with primary ISP/provider logs, timestamps, and lawful requests before formal attribution.`,
     contentW - 10
   );
-  const noticeH = 11 + noticeLines.length * 3.8;
+  const noticeH = 12 + noticeLines.length * 3.8;
   if (y + noticeH > pageHeight - 18) {
     doc.addPage();
     y = 18;
