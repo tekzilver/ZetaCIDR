@@ -1,0 +1,6 @@
+{
+  "name": "ZetaCIDR",
+  "description": "Compare two or more IPv4/IPv6 addresses and CIDR blocks to uncover shared subnets, enclosing supernets, bitwise prefix overlap, and live BGP/RDAP network ownership.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
