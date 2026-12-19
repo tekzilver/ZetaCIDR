@@ -1,6 +1,6 @@
 # ZetaCIDR
 
-**Compare two or more IPv4, IPv6, or CIDR addresses to reveal subnet overlap, enclosing supernets, bitwise prefix alignment, and live network ownership — with plain-English explanations and forensic-grade PDF exports.**
+**Compare two or more IPv4, IPv6, or CIDR addresses to reveal subnet overlap, enclosing supernets, bitwise prefix alignment, and live network ownership - with plain-English explanations and forensic-grade PDF exports.**
 
 *Powered by Tekzilver*
 
@@ -15,7 +15,7 @@
   - **Pairwise Relationship Matrix:** Compare every pair of IPs side by side with numeric distance and shared registry ownership.
   - **Network Map:** Visual supernet axis with interactive `/N` prefix slicing and ASN cluster views.
 - **Built-in User Guide & Glossary:** Searchable plain-English definitions covering CIDR, subnets, BGP prefixes, ASNs, RDAP, NAT/VPNs, and SHA-256 report hashes.
-- **Zero-Key Live Registry Lookups:** Queries free, CORS-friendly public APIs — [RIPEstat](https://stat.ripe.net/), [RDAP](https://rdap.org/), and [ipwho.is](https://ipwho.is/) — directly from the browser. No API keys or backend servers required.
+- **Zero-Key Live Registry Lookups:** Queries free, CORS-friendly public APIs - [RIPEstat](https://stat.ripe.net/), [RDAP](https://rdap.org/), and [ipwho.is](https://ipwho.is/) — directly from the browser. No API keys or backend servers required.
 - **Branded Forensic Exports (Police & Cybersecurity Ready):** Export **PDF Forensic Reports**, **Markdown**, **JSON**, and **CSV** — every report includes:
   - **ZetaCIDR** & **Powered by Tekzilver** branding
   - Unique Report Reference ID (`ZETA-YYYYMMDD-HHMMSS-XXXX`)
@@ -27,7 +27,7 @@
 
 ## Important Note on IP Attribution
 
-Sharing a CIDR prefix or Autonomous System Number (ASN) indicates **shared network infrastructure** (such as the same ISP, cloud hosting provider, or regional block) — it does **not** independently prove that two IP addresses belong to the same individual or organization. For cybersecurity investigations or law enforcement matters, always corroborate findings with logs, UTC timestamps, and formal provider records.
+Sharing a CIDR prefix or Autonomous System Number (ASN) indicates **shared network infrastructure** (such as the same ISP, cloud hosting provider, or regional block) - it does **not** independently prove that two IP addresses belong to the same individual or organization. For cybersecurity investigations or law enforcement matters, always corroborate findings with logs, UTC timestamps, and formal provider records.
 
 ---
 
